@@ -1,0 +1,1497 @@
+<title>CruxGrid</title>
+<meta name="claude:search" content="Decision matrix studio. Score your options against weighted criteria, mark costs versus benefits, and see a ranked result, a capability radar and a stress test of whether the winner survives changed weights. Save decisions, browse and clone example matrices. Like a weighted scoring model or pros and cons calculator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #F7F5F0;
+      --surface: #FFFFFF;
+      --surface-alt: #EFECE4;
+      --border: #DFDBD0;
+      --text: #151E1B;
+      --text-muted: #52605B;
+      --primary: #0D4A3E;
+      --primary-hover: #08352C;
+      --primary-soft: #E3F0ED;
+      --gold: #D99B26;
+      --gold-soft: #FDF5E4;
+      --coral: #C85232;
+      --coral-soft: #FCECE7;
+      --shadow: 0 18px 44px -16px rgba(13, 74, 62, 0.14);
+      --radius: 16px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0E1311;
+      --surface: #161D1A;
+      --surface-alt: #1F2824;
+      --border: #2B3732;
+      --text: #F2F4F3;
+      --text-muted: #98A6A1;
+      --primary: #2EB89E;
+      --primary-hover: #259B85;
+      --primary-soft: rgba(46, 184, 158, 0.14);
+      --gold: #F0B43C;
+      --gold-soft: rgba(240, 180, 60, 0.14);
+      --coral: #F06D54;
+      --coral-soft: rgba(240, 109, 84, 0.14);
+      --shadow: 0 20px 50px -18px rgba(0, 0, 0, 0.65);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    h1, h2, h3, .serif {
+      font-family: 'Fraunces', Georgia, serif;
+      letter-spacing: -0.02em;
+    }
+
+    .mono { font-family: 'JetBrains Mono', monospace; }
+
+    /* Navigation */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: color-mix(in srgb, var(--bg) 86%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 0.85rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      cursor: pointer;
+    }
+
+    .brand-name {
+      font-family: 'Fraunces', serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+    }
+
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.58rem 1rem;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.86rem;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      font-family: inherit;
+    }
+    .btn-primary { background: var(--primary); color: #FFFFFF; }
+    [data-theme="dark"] .btn-primary { color: #091714; }
+    .btn-primary:hover { background: var(--primary-hover); transform: translateY(-1px); }
+
+    .btn-gold { background: var(--gold); color: #161208; }
+    .btn-gold:hover { filter: brightness(1.06); transform: translateY(-1px); }
+
+    .btn-outline { background: var(--surface); border-color: var(--border); color: var(--text); }
+    .btn-outline:hover { background: var(--surface-alt); }
+
+    .btn-ghost { background: transparent; color: var(--text-muted); }
+    .btn-ghost:hover { background: var(--surface-alt); color: var(--text); }
+    .btn-ghost.active-nav { background: var(--primary-soft); color: var(--primary); }
+
+    .btn-sm { padding: 0.4rem 0.72rem; font-size: 0.78rem; border-radius: 8px; }
+    .btn-lg { padding: 0.85rem 1.5rem; font-size: 0.98rem; border-radius: 12px; }
+
+    /* Landing Page with Custom Animated Vector Graphic Backdrop */
+    .landing-stage {
+      position: relative;
+      min-height: calc(100vh - 64px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2.5rem 1.25rem 4rem;
+      overflow: hidden;
+    }
+
+    .bg-graphic {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.85;
+    }
+
+    @keyframes slowRotate {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes pulseNode {
+      0%, 100% { opacity: 0.45; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.25); }
+    }
+    .spin-slow {
+      transform-origin: 720px 420px;
+      animation: slowRotate 90s linear infinite;
+    }
+    .pulse-dot { animation: pulseNode 4.5s ease-in-out infinite; }
+
+    .landing-card {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 720px;
+      background: color-mix(in srgb, var(--surface) 94%, transparent);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 2.25rem;
+      box-shadow: var(--shadow);
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.28rem 0.75rem;
+      border-radius: 999px;
+      background: var(--gold-soft);
+      color: var(--gold);
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .landing-card h1 {
+      font-size: clamp(1.9rem, 4vw, 2.75rem);
+      line-height: 1.12;
+      margin: 0.75rem 0 0.65rem;
+    }
+
+    .landing-card p.lead {
+      color: var(--text-muted);
+      font-size: 1rem;
+      margin-bottom: 1.65rem;
+    }
+
+    /* Form Controls */
+    .field { margin-bottom: 1.15rem; }
+    .field label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 0.35rem;
+    }
+    input[type="text"], select, textarea {
+      width: 100%;
+      padding: 0.72rem 0.95rem;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    input[type="text"]:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+      background: var(--surface);
+    }
+
+    /* Custom Integer Weight & Score Sliders */
+    .weight-slider-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      min-width: 155px;
+    }
+    .score-slider-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      min-width: 145px;
+    }
+    input[type="range"].weight-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      flex: 1;
+      height: 6px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"].weight-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 2px solid var(--surface);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    input[type="range"].weight-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+    input[type="range"].weight-slider::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 2px solid var(--surface);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+    }
+    .weight-readout {
+      min-width: 42px;
+      text-align: center;
+      padding: 0.22rem 0.45rem;
+      border-radius: 7px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .score-readout {
+      min-width: 34px;
+      text-align: center;
+      padding: 0.2rem 0.4rem;
+      border-radius: 6px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+    @media (max-width: 820px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .landing-card { padding: 1.4rem; }
+    }
+
+    /* Main Workspace Container */
+    .workspace {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 1.75rem 1.25rem 4rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.4rem;
+      box-shadow: var(--shadow);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.22rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+    }
+    .badge-primary { background: var(--primary-soft); color: var(--primary); }
+    .badge-gold { background: var(--gold-soft); color: var(--gold); }
+    .badge-coral { background: var(--coral-soft); color: var(--coral); }
+
+    /* Matrix Table */
+    .matrix-scroll {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-top: 1rem;
+    }
+    table.matrix-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 780px;
+    }
+    .matrix-table th, .matrix-table td {
+      padding: 0.75rem 0.85rem;
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      text-align: left;
+      vertical-align: middle;
+    }
+    .matrix-table th:last-child, .matrix-table td:last-child { border-right: none; }
+    .matrix-table tr:last-child td { border-bottom: none; }
+    .matrix-table thead th {
+      background: var(--surface-alt);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    .matrix-table tfoot td {
+      background: var(--primary-soft);
+      font-weight: 700;
+    }
+
+    /* Domain Factor Library Drawer */
+    .library-box {
+      background: linear-gradient(135deg, var(--gold-soft), var(--surface));
+      border: 1px solid color-mix(in srgb, var(--gold) 45%, var(--border));
+      border-radius: 14px;
+      padding: 1.15rem;
+      margin-top: 1.15rem;
+    }
+
+    .suggestion-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.65rem 0.85rem;
+      margin-top: 0.55rem;
+    }
+
+    /* Winner Banner */
+    .winner-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      background: linear-gradient(120deg, var(--primary-soft), var(--gold-soft));
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 15, 13, 0.65);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      max-width: 540px;
+      width: 100%;
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+
+<div id="crux-root">
+
+  <!-- Header -->
+  <header>
+    <div class="nav-inner">
+      <div class="brand" onclick="switchView('landing')">
+        <svg width="36" height="36" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <rect width="40" height="40" rx="11" fill="var(--primary)"/>
+          <polygon points="20,6 34,20 20,34 6,20" stroke="var(--gold)" stroke-width="2" fill="none"/>
+          <line x1="11" y1="20" x2="29" y2="20" stroke="white" stroke-width="2" stroke-linecap="round"/>
+          <line x1="20" y1="11" x2="20" y2="29" stroke="white" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="20" cy="20" r="3.5" fill="var(--gold)"/>
+        </svg>
+        <span class="brand-name">CruxGrid</span>
+      </div>
+
+      <div class="nav-tabs">
+        <button class="btn btn-ghost btn-sm active-nav" id="nav-landing" onclick="switchView('landing')">New Dilemma</button>
+        <button class="btn btn-ghost btn-sm" id="nav-studio" onclick="switchView('studio')">Matrix Studio</button>
+        <button class="btn btn-ghost btn-sm" id="nav-memory" onclick="switchView('memory')">My Memory (<span id="memoryCount">0</span>)</button>
+        <button class="btn btn-ghost btn-sm" id="nav-public" onclick="switchView('public')">Public Search</button>
+        <button class="btn btn-outline btn-sm" id="themeBtn" onclick="toggleTheme()">Dark Mode</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- VIEW 1: CLEAN LANDING PAGE WITH ANIMATED TOPOLOGICAL VECTOR GRAPHIC -->
+  <section id="view-landing" class="landing-stage">
+    <svg class="bg-graphic" viewBox="0 0 1440 840" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true">
+      <defs>
+        <radialGradient id="emeraldGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#0D4A3E" stop-opacity="0.22"/>
+          <stop offset="100%" stop-color="#0D4A3E" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="goldGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#D99B26" stop-opacity="0.18"/>
+          <stop offset="100%" stop-color="#D99B26" stop-opacity="0"/>
+        </radialGradient>
+        <pattern id="draftGrid" width="48" height="48" patternUnits="userSpaceOnUse">
+          <path d="M 48 0 L 0 0 0 48" fill="none" stroke="currentColor" stroke-opacity="0.06" stroke-width="1"/>
+        </pattern>
+      </defs>
+
+      <rect width="1440" height="840" fill="url(#draftGrid)"/>
+      <circle cx="320" cy="220" r="360" fill="url(#emeraldGlow)"/>
+      <circle cx="1140" cy="620" r="380" fill="url(#goldGlow)"/>
+
+      <g class="spin-slow" stroke="currentColor" stroke-opacity="0.11">
+        <circle cx="720" cy="420" r="260" stroke-width="1.2" stroke-dasharray="6 8"/>
+        <circle cx="720" cy="420" r="360" stroke-width="1"/>
+        <circle cx="720" cy="420" r="460" stroke-width="1" stroke-dasharray="3 10"/>
+        <polygon points="720,90 1050,420 720,750 390,420" stroke-width="1.2"/>
+        <polygon points="720,160 980,420 720,680 460,420" stroke-width="1"/>
+      </g>
+
+      <path d="M-80 650 C 260 520, 440 760, 760 610 C 1080 460, 1240 680, 1520 540" stroke="#0D4A3E" stroke-opacity="0.22" stroke-width="1.6"/>
+      <path d="M-80 690 C 280 560, 460 800, 780 650 C 1100 500, 1260 720, 1520 580" stroke="#D99B26" stroke-opacity="0.24" stroke-width="1.4"/>
+      <path d="M-60 190 C 310 310, 520 90, 840 230 C 1140 360, 1300 150, 1520 260" stroke="#0D4A3E" stroke-opacity="0.18" stroke-width="1.5"/>
+
+      <circle class="pulse-dot" cx="260" cy="240" r="5" fill="#D99B26"/>
+      <circle class="pulse-dot" cx="1180" cy="210" r="6" fill="#0D4A3E"/>
+      <circle class="pulse-dot" cx="1120" cy="640" r="5" fill="#C85232"/>
+      <circle class="pulse-dot" cx="310" cy="620" r="6" fill="#D99B26"/>
+    </svg>
+
+    <div class="landing-card">
+      <span class="hero-eyebrow">Deterministic Multi-Criteria Decision Matrix</span>
+      <h1>Resolve complex choices with mathematical clarity.</h1>
+      <p class="lead">Enter your dilemma and competing options below to build a pure weighted decision grid, browse curated domain criteria, and run a 5-year regret stress-test—100% deterministic with zero AI.</p>
+
+      <div class="field">
+        <label for="landingTitle">What decision are you weighing?</label>
+        <input type="text" id="landingTitle" placeholder="e.g., Accepting Startup Offer vs. Big Tech vs. Grad School" />
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="landingTopic">Domain / Topic (Resets Grid Template)</label>
+          <select id="landingTopic">
+            <option value="custom" selected>✦ Custom Dilemma (Start Blank / Custom)</option>
+            <option value="career">Career & Job Offers</option>
+            <option value="education">Grad School & University</option>
+            <option value="relocation">City & Relocation</option>
+            <option value="tech">Laptop / Tech Purchase</option>
+            <option value="startup">Startup / Project Direction</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="landingScale">Initial Weight Scale</label>
+          <select id="landingScale">
+            <option value="5">1 – 5 Importance Scale</option>
+            <option value="10">1 – 10 Granular Scale</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="landingOptions">Options to Compare (comma-separated)</label>
+        <input type="text" id="landingOptions" placeholder="e.g., Series B Startup, FAANG Role, M.S. in Computer Science" />
+      </div>
+
+      <div style="display:flex; gap:0.75rem; flex-wrap:wrap; align-items:center; justify-content:space-between; margin-top:1.35rem; padding-top:1.15rem; border-top:1px solid var(--border);">
+        <button class="btn btn-outline" onclick="startMatrixFromLanding(true)">Browse Factor Presets</button>
+        <button class="btn btn-primary btn-lg" onclick="startMatrixFromLanding(false)">Create Matrix Grid →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 2: MATRIX STUDIO -->
+  <section id="view-studio" class="workspace hidden">
+    <div class="winner-strip">
+      <div>
+        <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+          <span class="badge badge-primary" id="studioTopicBadge">Custom</span>
+          <span class="mono" style="font-size:0.78rem; color:var(--text-muted);" id="studioScaleLabel">Scale: 1–5</span>
+        </div>
+        <h2 style="font-size:1.45rem; margin-top:0.25rem;" id="studioTitleDisplay">Untitled Decision</h2>
+        <div style="font-size:0.88rem; color:var(--text-muted); margin-top:0.2rem;" id="winnerSummaryText">Top Choice: —</div>
+      </div>
+
+      <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+        <button class="btn btn-outline btn-sm" onclick="copyDecisionSummary()">Copy Summary</button>
+        <button class="btn btn-outline btn-sm" onclick="saveToMemory()">Save to My Memory</button>
+        <button class="btn btn-primary btn-sm" onclick="openPublishModal()">Publish to Public Feed ↗</button>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:1.5rem;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; flex-wrap:wrap;">
+        <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+          <label style="font-size:0.82rem; font-weight:700;">Switch Topic (Reshapes Grid):</label>
+          <select id="studioTopicSwitcher" style="width:auto; padding:0.45rem 0.75rem;" onchange="handleTopicSwitch(this.value)">
+            <option value="custom">✦ Custom Dilemma</option>
+            <option value="career">Career & Job Offers</option>
+            <option value="education">Grad School & University</option>
+            <option value="relocation">City & Relocation</option>
+            <option value="tech">Laptop / Tech Purchase</option>
+            <option value="startup">Startup / Project Direction</option>
+          </select>
+
+          <button class="btn btn-outline btn-sm" id="scaleToggleBtn" onclick="toggleWeightScale()">Weight Scale: 1–5 (Switch to 1–10)</button>
+        </div>
+
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+          <button class="btn btn-outline btn-sm" onclick="addOptionPrompt()">+ Add Option</button>
+          <button class="btn btn-outline btn-sm" onclick="addFactorPrompt()">+ Add Deciding Factor</button>
+          <button class="btn btn-gold btn-sm" onclick="loadDomainFactorLibrary()">+ Browse Factor Library</button>
+        </div>
+      </div>
+
+      <form id="inlineAddForm" class="hidden" onsubmit="submitInlineAdd(event)">
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.9rem;align-items:center">
+          <input id="inlineAddInput" maxlength="60" aria-label="Name" style="flex:1;min-width:12rem" />
+          <button class="btn btn-primary btn-sm" type="submit">Add</button>
+          <button class="btn btn-ghost btn-sm" type="button" onclick="closeInlineAdd()">Cancel</button>
+        </div>
+      </form>
+
+      <div class="matrix-scroll">
+        <table class="matrix-table" id="matrixTable"></table>
+      </div>
+
+      <!-- Curated Domain Deciding-Factor Library Drawer (Pure Deterministic Presets) -->
+      <div id="factorLibraryPanel" class="library-box hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; flex-wrap:wrap;">
+          <div>
+            <span class="badge badge-gold">Curated Criteria Presets</span>
+            <h3 style="font-size:1.1rem; margin-top:0.25rem;">Domain Deciding-Factor Library</h3>
+            <p style="font-size:0.82rem; color:var(--text-muted);">Click <strong>+ Append</strong> on any preset criterion to add it to your grid. Click <strong>+ Browse Factor Library</strong> again to surface additional domain criteria on top.</p>
+          </div>
+          <div style="display:flex; gap:0.45rem;">
+            <button class="btn btn-primary btn-sm" onclick="appendAllLibraryFactors()">+ Append All</button>
+            <button class="btn btn-ghost btn-sm" onclick="document.getElementById('factorLibraryPanel').classList.add('hidden')">Close</button>
+          </div>
+        </div>
+        <div id="factorLibraryList"></div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <span class="badge badge-primary">Multi-Criteria Geometry</span>
+        <h3 style="font-size:1.2rem; margin:0.35rem 0;">Option Capability Radar</h3>
+        <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:0.75rem;">Compares normalized scores (1–10) across your active deciding factors.</p>
+        <div id="radarContainer" style="display:flex; justify-content:center; align-items:center; min-height:280px;"></div>
+      </div>
+
+      <div class="card">
+        <span class="badge badge-coral">5-Year Regret-Minimization</span>
+        <h3 style="font-size:1.2rem; margin:0.35rem 0;">Sensitivity & Downside Stress-Test</h3>
+        <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:0.85rem;">Evaluates worst-case vulnerability on high-weight factors and margin stability.</p>
+        <div id="regretAnalysisBox"></div>
+        <div id="copyFallbackBox" class="hidden" style="margin-top:.75rem"><textarea id="copyFallbackText" readonly rows="6" aria-label="Summary text" style="width:100%"></textarea></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 3: MY MEMORY VAULT -->
+  <section id="view-memory" class="workspace hidden">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1.25rem;">
+      <div>
+        <span class="badge badge-primary">Local Browser Vault</span>
+        <h2 style="font-size:1.65rem; margin-top:0.25rem;">My Saved Decision Memory</h2>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="switchView('landing')">+ New Dilemma</button>
+    </div>
+    <div class="grid-3" id="memoryGrid"></div>
+  </section>
+
+  <!-- VIEW 4: PUBLIC SEARCH PLATFORM -->
+  <section id="view-public" class="workspace hidden">
+    <div class="card" style="margin-bottom:1.5rem;">
+      <span class="badge badge-gold">Community Decision Library</span>
+      <h2 style="font-size:1.65rem; margin:0.3rem 0;">Search & Clone Public Decision Matrices</h2>
+      <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:1rem;">Inspect how others weighted real-world career, relocation, grad school, and tech choices—then clone any grid into your workspace.</p>
+
+      <div class="grid-2">
+        <input type="text" id="publicSearchInput" placeholder="Search by title, option, or factor (e.g., Remote, MacBook, M.S.)..." oninput="renderPublicFeed()" />
+        <select id="publicTopicFilter" onchange="renderPublicFeed()">
+          <option value="all">All Domains</option>
+          <option value="custom">Custom Dilemma</option>
+          <option value="career">Career & Job Offers</option>
+          <option value="education">Grad School & University</option>
+          <option value="relocation">City & Relocation</option>
+          <option value="tech">Laptop / Tech Purchase</option>
+          <option value="startup">Startup / Project Direction</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid-2" id="publicFeedGrid"></div>
+  </section>
+
+  <!-- PUBLISH TO PUBLIC MODAL -->
+  <div class="modal-backdrop" id="publishModal">
+    <div class="modal-box">
+      <h3 style="font-size:1.35rem; margin-bottom:0.35rem;">Publish Matrix to Public Feed</h3>
+      <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:1rem;">Share your decision structure so others facing a similar dilemma can learn from your weights.</p>
+
+      <div class="field">
+        <label>Author Display Name (or leave Anonymous)</label>
+        <input type="text" id="publishAuthor" placeholder="Anonymous Strategist" />
+      </div>
+      <div class="field">
+        <label>Brief Context / Takeaway Note</label>
+        <textarea id="publishNote" rows="3" placeholder="What tipped the balance for you?"></textarea>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; gap:0.5rem; margin-top:1rem;">
+        <button class="btn btn-outline" onclick="document.getElementById('publishModal').classList.remove('open')">Cancel</button>
+        <button class="btn btn-primary" onclick="confirmPublish()">Publish Now</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" role="status" style="position:fixed;left:50%;bottom:calc(1.25rem + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--text,#222);color:var(--bg,#fff);padding:.6rem 1rem;border-radius:10px;font-size:.85rem;opacity:0;transition:opacity .2s;pointer-events:none;z-index:200;max-width:90vw;text-align:center"></div>
+<script>
+    const LS = {
+      get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+      set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+    };
+
+    function toast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.style.opacity = '1';
+      clearTimeout(toast._t); toast._t = setTimeout(() => { t.style.opacity = '0'; }, 2400);
+    }
+
+    function tieLabel(pcts) {
+      const sorted = [...pcts].sort((a, b) => b - a);
+      return sorted.length > 1 && sorted[0] === sorted[1] ? 'Tied at the top. ' : '';
+    }
+
+    const TOPIC_TEMPLATES = {
+      custom: {
+        label: "Custom Dilemma",
+        title: "My Custom Decision Matrix",
+        options: ["Option A", "Option B"],
+        factors: [
+          { name: "Long-Term Upside", weight: 5, polarity: "benefit", scores: [7, 8] },
+          { name: "Upfront Cost / Effort", weight: 3, polarity: "cost", scores: [4, 6] }
+        ]
+      },
+      career: {
+        label: "Career & Job Offers",
+        title: "Choosing My Next Engineering Role",
+        options: ["High-Growth Startup", "Established Tech Giant", "Remote Mid-Size Co"],
+        factors: [
+          { name: "Total Compensation & Equity", weight: 5, polarity: "benefit", scores: [7, 9, 7] },
+          { name: "Learning Velocity & Ownership", weight: 5, polarity: "benefit", scores: [9, 6, 8] },
+          { name: "Work-Life Sustainability", weight: 4, polarity: "benefit", scores: [5, 8, 9] },
+          { name: "Burnout & Layoff Risk", weight: 3, polarity: "cost", scores: [7, 4, 4] }
+        ]
+      },
+      education: {
+        label: "Grad School & University",
+        title: "Selecting a Graduate Program",
+        options: ["Top Research Lab (Funded)", "Industry-Focused M.S.", "Direct Industry Work"],
+        factors: [
+          { name: "Research & Mentor Alignment", weight: 5, polarity: "benefit", scores: [9, 6, 4] },
+          { name: "Total Tuition & Opportunity Cost", weight: 4, polarity: "cost", scores: [3, 8, 2] },
+          { name: "2-Year Career Earnings Trajectory", weight: 4, polarity: "benefit", scores: [7, 8, 9] }
+        ]
+      },
+      relocation: {
+        label: "City & Relocation",
+        title: "Where Should I Relocate Next Year?",
+        options: ["Tech Hub Metro", "Walkable Mid-Size City", "Stay in Current City"],
+        factors: [
+          { name: "Career Network Density", weight: 5, polarity: "benefit", scores: [9, 6, 6] },
+          { name: "Monthly Rent & Living Cost", weight: 4, polarity: "cost", scores: [9, 5, 4] },
+          { name: "Proximity to Friends & Family", weight: 4, polarity: "benefit", scores: [4, 6, 9] }
+        ]
+      },
+      tech: {
+        label: "Laptop / Tech Purchase",
+        title: "Primary Workstation Laptop Choice",
+        options: ["MacBook Pro 14 (M-Series)", "Linux ThinkPad Workstation", "Ultrabook + Cloud GPU"],
+        factors: [
+          { name: "Battery Life & Portability", weight: 5, polarity: "benefit", scores: [9, 7, 9] },
+          { name: "Local Compute & RAM Headroom", weight: 4, polarity: "benefit", scores: [8, 9, 5] },
+          { name: "Purchase Price", weight: 3, polarity: "cost", scores: [8, 6, 4] }
+        ]
+      },
+      startup: {
+        label: "Startup / Project Direction",
+        title: "Which Product Wedge to Build First?",
+        options: ["B2B Workflow SaaS", "AI Developer Tool", "Consumer Utility App"],
+        factors: [
+          { name: "Willingness to Pay (B2B Signal)", weight: 5, polarity: "benefit", scores: [9, 8, 4] },
+          { name: "Speed to MVP (< 3 Weeks)", weight: 4, polarity: "benefit", scores: [7, 8, 9] },
+          { name: "Customer Acquisition Cost", weight: 4, polarity: "cost", scores: [6, 5, 8] }
+        ]
+      }
+    };
+
+    const CURATED_FACTOR_PRESETS = [
+      { topics: ["career", "custom"], keywords: ["job", "offer", "career", "startup", "company", "role", "salary", "work"], name: "Manager Quality & Team Culture", weight: 5, polarity: "benefit", reason: "Direct manager support strongly drives day-to-day career growth and satisfaction." },
+      { topics: ["career", "education", "custom"], keywords: ["job", "offer", "career", "startup", "company", "role", "school", "grad"], name: "Resume Brand & Exit Optionality", weight: 4, polarity: "benefit", reason: "Signals credibility for future roles, fellowships, or fundraising." },
+      { topics: ["career", "startup"], keywords: ["equity", "startup", "offer", "salary", "pay", "compensation"], name: "Downside Cash Runway & Financial Security", weight: 4, polarity: "benefit", reason: "Protects personal financial stability if market conditions tighten." },
+      { topics: ["career", "relocation"], keywords: ["remote", "office", "hybrid", "schedule", "hours", "flexibility"], name: "Schedule Autonomy & Location Freedom", weight: 4, polarity: "benefit", reason: "Controls how much say you have over when and where you work." },
+      { topics: ["education"], keywords: ["school", "grad", "university", "ms", "phd", "study", "degree", "college"], name: "Alumni Network & Placement Rate", weight: 5, polarity: "benefit", reason: "Determines post-graduation interview and research access." },
+      { topics: ["education"], keywords: ["school", "grad", "university", "ms", "phd", "funding", "stipend"], name: "Lab Funding Stability & Advisor Track Record", weight: 5, polarity: "benefit", reason: "Prevents mid-program funding gaps and accelerates thesis completion." },
+      { topics: ["relocation"], keywords: ["city", "move", "relocate", "rent", "country", "apartment", "place"], name: "Daily Commute & Transit Friction", weight: 4, polarity: "cost", reason: "Long daily commutes compound into chronic time and energy loss." },
+      { topics: ["relocation"], keywords: ["city", "move", "relocate", "country", "tax", "visa", "weather"], name: "Healthcare, Safety & Visa Stability", weight: 5, polarity: "benefit", reason: "Foundational quality-of-life security over a multi-year stay." },
+      { topics: ["tech"], keywords: ["laptop", "macbook", "pc", "phone", "tech", "buy", "device", "gpu", "gaming", "thin", "light"], name: "5-Year Resale Value & Build Longevity", weight: 4, polarity: "benefit", reason: "Reduces true annualized hardware ownership cost." },
+      { topics: ["tech"], keywords: ["laptop", "macbook", "pc", "phone", "tech", "repair", "port", "gaming", "thin", "light"], name: "Thermal Noise & Lap Comfort", weight: 4, polarity: "benefit", reason: "Prevents fan noise and heat throttling during long sessions." },
+      { topics: ["tech"], keywords: ["laptop", "macbook", "pc", "phone", "tech", "repair", "port"], name: "Repairability, Ports & Ecosystem Compatibility", weight: 3, polarity: "benefit", reason: "Avoids dongle clutter and expensive out-of-warranty repairs." },
+      { topics: ["startup"], keywords: ["startup", "product", "build", "saas", "app", "project", "idea"], name: "Defensibility & Customer Switching Costs", weight: 5, polarity: "benefit", reason: "Protects margins once early adopters integrate your product." },
+      { topics: ["startup"], keywords: ["startup", "product", "build", "saas", "app", "project", "market"], name: "Distribution Channel Clarity", weight: 5, polarity: "benefit", reason: "Measures how reliably you can reach buyers without paid ad burn." },
+      { topics: ["custom", "career", "education", "relocation", "tech", "startup"], keywords: [], name: "Reversibility (Two-Way Door Flexibility)", weight: 4, polarity: "benefit", reason: "Measures how easily you can pivot or exit if assumptions change in 12 months." },
+      { topics: ["custom", "career", "education", "relocation", "tech", "startup"], keywords: [], name: "Hidden Stress & Ongoing Cognitive Overhead", weight: 4, polarity: "cost", reason: "Captures recurring maintenance burden and mental friction often overlooked upfront." },
+      { topics: ["custom", "career", "education", "relocation", "tech", "startup"], keywords: [], name: "Compounding Skill & Network Leverage", weight: 5, polarity: "benefit", reason: "Evaluates whether this choice makes your next 3 decisions easier." },
+      { topics: ["custom", "career", "education", "relocation", "tech", "startup"], keywords: [], name: "Time-to-Value & Implementation Speed", weight: 3, polarity: "benefit", reason: "How quickly you start seeing tangible results after committing." },
+      { topics: ["custom", "career", "education", "relocation", "tech", "startup"], keywords: [], name: "Opportunity Cost of Foregone Alternatives", weight: 4, polarity: "cost", reason: "Accounts for the best alternative path you must say no to." },
+      { topics: ["custom", "career", "education", "relocation", "tech", "startup"], keywords: [], name: "Alignment with 5-Year Core Values", weight: 5, polarity: "benefit", reason: "Tests whether the choice matches who you want to become long-term." }
+    ];
+
+    const SEED_PUBLIC_MATRICES = [
+      {
+        id: "pub-1",
+        author: "Aarav M.",
+        topic: "career",
+        title: "Seed-Stage Founding Engineer vs. L4 Big Tech",
+        note: "Weighted learning velocity and reversibility higher since I have low fixed expenses right now.",
+        scale: 5,
+        options: ["Seed Founding Eng", "L4 Big Tech"],
+        factors: [
+          { name: "0-to-1 Product Ownership", weight: 5, polarity: "benefit", scores: [10, 5] },
+          { name: "Liquid Cash Compensation", weight: 4, polarity: "benefit", scores: [5, 9] },
+          { name: "Reversibility (2-Year Exit)", weight: 4, polarity: "benefit", scores: [8, 9] }
+        ],
+        clones: 42
+      },
+      {
+        id: "pub-2",
+        author: "Elena R.",
+        topic: "relocation",
+        title: "Amsterdam vs. Berlin vs. Remote Lisbon",
+        note: "Balanced tax/rent costs against local tech ecosystem strength.",
+        scale: 10,
+        options: ["Amsterdam", "Berlin", "Lisbon (Remote)"],
+        factors: [
+          { name: "Local Tech Ecosystem", weight: 9, polarity: "benefit", scores: [8, 9, 5] },
+          { name: "Housing Scarcity & Rent", weight: 8, polarity: "cost", scores: [9, 7, 6] },
+          { name: "English-First Daily Ease", weight: 7, polarity: "benefit", scores: [10, 8, 7] }
+        ],
+        clones: 29
+      }
+    ];
+
+    let currentMatrix = JSON.parse(JSON.stringify({
+      topic: "custom",
+      title: TOPIC_TEMPLATES.custom.title,
+      scale: 5,
+      options: TOPIC_TEMPLATES.custom.options,
+      factors: TOPIC_TEMPLATES.custom.factors
+    }));
+
+    // Starts empty until user clicks "+ Browse Factor Library"
+    let pendingLibraryFactors = [];
+    let libraryTopic = null;
+
+    function init() {
+      const theme = LS.get('crux_theme') || (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+      document.getElementById('themeBtn').textContent = theme === 'dark' ? 'Light Mode' : 'Dark Mode';
+      updateMemoryCount();
+      renderPublicFeed();
+    }
+
+    function toggleTheme() {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      LS.set('crux_theme', next);
+      document.getElementById('themeBtn').textContent = next === 'dark' ? 'Light Mode' : 'Dark Mode';
+      renderRadar();
+    }
+
+    function switchView(view) {
+      ['landing', 'studio', 'memory', 'public'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.add('hidden');
+        document.getElementById(`nav-${v}`).classList.remove('active-nav');
+      });
+      document.getElementById(`view-${view}`).classList.remove('hidden');
+      document.getElementById(`nav-${view}`).classList.add('active-nav');
+
+      if (view === 'studio') renderStudio();
+      if (view === 'memory') renderMemory();
+      if (view === 'public') renderPublicFeed();
+    }
+
+    function startMatrixFromLanding(openPresets) {
+      const titleInput = document.getElementById('landingTitle').value.trim();
+      const topic = document.getElementById('landingTopic').value;
+      const scale = parseInt(document.getElementById('landingScale').value, 10);
+      const rawOptions = document.getElementById('landingOptions').value.trim();
+
+      const tpl = JSON.parse(JSON.stringify(TOPIC_TEMPLATES[topic] || TOPIC_TEMPLATES.custom));
+      const parsedOptions = rawOptions
+        ? rawOptions.split(',').map(s => s.trim()).filter(Boolean)
+        : [];
+      const options = parsedOptions.length >= 2
+        ? parsedOptions
+        : parsedOptions.length === 1
+          ? [parsedOptions[0], "Alternative Option"]
+          : tpl.options;
+
+      const factors = tpl.factors.map(f => ({
+        name: f.name,
+        weight: scale === 10 ? Math.min(10, f.weight * 2) : f.weight,
+        polarity: f.polarity,
+        scores: options.map((_, i) => f.scores[i] !== undefined ? f.scores[i] : 5)
+      }));
+
+      currentMatrix = {
+        topic,
+        title: titleInput || tpl.title,
+        scale,
+        options,
+        factors
+      };
+
+      pendingLibraryFactors = [];
+      libraryTopic = null;
+      document.getElementById('factorLibraryPanel').classList.add('hidden');
+      document.getElementById('factorLibraryList').innerHTML = '';
+
+      switchView('studio');
+      if (openPresets) {
+        loadDomainFactorLibrary();
+      }
+    }
+
+    function handleTopicSwitch(newTopic) {
+      const tpl = JSON.parse(JSON.stringify(TOPIC_TEMPLATES[newTopic] || TOPIC_TEMPLATES.custom));
+      const scale = currentMatrix.scale;
+      currentMatrix = {
+        topic: newTopic,
+        title: tpl.title,
+        scale,
+        options: tpl.options,
+        factors: tpl.factors.map(f => ({
+          ...f,
+          weight: scale === 10 ? Math.min(10, f.weight * 2) : f.weight
+        }))
+      };
+      pendingLibraryFactors = [];
+      libraryTopic = null;
+      document.getElementById('factorLibraryPanel').classList.add('hidden');
+      document.getElementById('factorLibraryList').innerHTML = '';
+      renderStudio();
+    }
+
+    function toggleWeightScale() {
+      const oldScale = currentMatrix.scale;
+      const newScale = oldScale === 5 ? 10 : 5;
+      currentMatrix.scale = newScale;
+      currentMatrix.factors = currentMatrix.factors.map(f => ({
+        ...f,
+        weight: newScale === 10
+          ? Math.min(10, Math.max(1, Math.round(f.weight * 2)))
+          : Math.min(5, Math.max(1, Math.round(f.weight / 2)))
+      }));
+      renderStudio();
+    }
+
+    function computeResults(factorsOverride) {
+      const factors = factorsOverride || currentMatrix.factors;
+      const totals = currentMatrix.options.map(() => 0);
+      let maxPossible = 0;
+
+      factors.forEach(f => {
+        maxPossible += f.weight * 10;
+        currentMatrix.options.forEach((_, idx) => {
+          const raw = f.scores[idx] !== undefined ? f.scores[idx] : 5;
+          const effective = f.polarity === 'cost' ? (11 - raw) : raw;
+          totals[idx] += effective * f.weight;
+        });
+      });
+
+      const pcts = totals.map(t => maxPossible > 0 ? Math.round((t / maxPossible) * 100) : 0);
+      let bestIdx = 0;
+      totals.forEach((t, i) => { if (t > totals[bestIdx]) bestIdx = i; });
+      return { totals, pcts, bestIdx };
+    }
+
+    function refreshScoresAndSummary() {
+      const { pcts, bestIdx } = computeResults();
+      const sorted = pcts.map((p, i) => ({ p, i })).sort((a, b) => b.p - a.p);
+      const margin = sorted.length > 1 ? (sorted[0].p - sorted[1].p) : sorted[0]?.p || 0;
+      document.getElementById('winnerSummaryText').innerHTML =
+        `${tieLabel(pcts)}Leading Option: <strong style="color:var(--primary);">${currentMatrix.options[bestIdx] || '—'} (${pcts[bestIdx] || 0}%)</strong> • Margin over #2: <span class="mono">+${margin}%</span>`;
+
+      const foot = document.getElementById('matrixFootRow');
+      if (foot) {
+        foot.innerHTML = `
+          <td colspan="3">Weighted Normalized Score</td>
+          ${pcts.map((p, i) => `
+            <td class="mono" style="font-size:0.95rem; color:${i === bestIdx ? 'var(--primary)' : 'inherit'};">
+              ${p}% ${i === bestIdx ? '★' : ''}
+            </td>
+          `).join('')}
+        `;
+      }
+      renderRadar();
+      renderRegretAnalysis(pcts, bestIdx);
+    }
+
+    function renderStudio() {
+      if (!Array.isArray(currentMatrix.factors) || currentMatrix.factors.length === 0) {
+        const tpl = TOPIC_TEMPLATES[currentMatrix.topic] || TOPIC_TEMPLATES.custom;
+        currentMatrix.factors = tpl.factors.map(f => ({
+          name: f.name,
+          weight: currentMatrix.scale === 10 ? Math.min(10, f.weight * 2) : f.weight,
+          polarity: f.polarity,
+          scores: currentMatrix.options.map(() => 5)
+        }));
+      }
+
+      document.getElementById('studioTopicBadge').textContent = (TOPIC_TEMPLATES[currentMatrix.topic]?.label || 'Custom');
+      document.getElementById('studioTopicSwitcher').value = currentMatrix.topic;
+      document.getElementById('studioScaleLabel').textContent = `Weight Scale: 1–${currentMatrix.scale}`;
+      document.getElementById('scaleToggleBtn').textContent = `Weight Scale: 1–${currentMatrix.scale} (Switch to 1–${currentMatrix.scale === 5 ? 10 : 5})`;
+      document.getElementById('studioTitleDisplay').textContent = currentMatrix.title;
+
+      const { pcts, bestIdx } = computeResults();
+      const sorted = pcts.map((p, i) => ({ p, i })).sort((a, b) => b.p - a.p);
+      const margin = sorted.length > 1 ? (sorted[0].p - sorted[1].p) : sorted[0]?.p || 0;
+      document.getElementById('winnerSummaryText').innerHTML =
+        `${tieLabel(pcts)}Leading Option: <strong style="color:var(--primary);">${currentMatrix.options[bestIdx] || '—'} (${pcts[bestIdx] || 0}%)</strong> • Margin over #2: <span class="mono">+${margin}%</span>`;
+
+      const table = document.getElementById('matrixTable');
+      let headHtml = `<thead><tr>
+        <th style="min-width:210px;">Deciding Factor</th>
+        <th style="min-width:185px;">Weight (1–${currentMatrix.scale})</th>
+        <th style="width:135px;">Direction</th>
+        ${currentMatrix.options.map((opt, idx) => `
+          <th style="min-width:185px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem;">
+              <span>${opt}</span>
+              ${currentMatrix.options.length > 2 ? `<button class="btn btn-ghost btn-sm" onclick="removeOption(${idx})" title="Remove option">✕</button>` : ''}
+            </div>
+          </th>
+        `).join('')}
+      </tr></thead>`;
+
+      let bodyHtml = `<tbody>` + currentMatrix.factors.map((f, fIdx) => `
+        <tr>
+          <td>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem;">
+              <strong>${f.name}</strong>
+              <button class="btn btn-ghost btn-sm" onclick="removeFactor(${fIdx})" title="Remove factor">✕</button>
+            </div>
+          </td>
+          <td>
+            <div class="weight-slider-wrap">
+              <input type="range" class="weight-slider" min="1" max="${currentMatrix.scale}" step="1" value="${Math.round(f.weight)}"
+                oninput="updateWeight(${fIdx}, this.value)" />
+              <span class="weight-readout" id="weightReadout-${fIdx}">${Math.round(f.weight)}</span>
+            </div>
+          </td>
+          <td>
+            <button class="badge ${f.polarity === 'benefit' ? 'badge-primary' : 'badge-coral'}" style="border:none; cursor:pointer;" onclick="togglePolarity(${fIdx})">
+              ${f.polarity === 'benefit' ? '↑ Higher Better' : '↓ Lower Better'}
+            </button>
+          </td>
+          ${currentMatrix.options.map((_, oIdx) => {
+            const val = Math.max(1, Math.min(10, Math.round(Number(f.scores[oIdx] !== undefined ? f.scores[oIdx] : 5))));
+            return `<td>
+              <div class="score-slider-wrap">
+                <input type="range" class="weight-slider" min="1" max="10" step="1" value="${val}"
+                  oninput="setScoreLive(${fIdx}, ${oIdx}, this.value)" />
+                <span class="score-readout" id="scoreReadout-${fIdx}-${oIdx}">${val}</span>
+              </div>
+            </td>`;
+          }).join('')}
+        </tr>
+      `).join('') + `</tbody>`;
+
+      let footHtml = `<tfoot><tr id="matrixFootRow">
+        <td colspan="3">Weighted Normalized Score</td>
+        ${pcts.map((p, i) => `
+          <td class="mono" style="font-size:0.95rem; color:${i === bestIdx ? 'var(--primary)' : 'inherit'};">
+            ${p}% ${i === bestIdx ? '★' : ''}
+          </td>
+        `).join('')}
+      </tr></tfoot>`;
+
+      table.innerHTML = headHtml + bodyHtml + footHtml;
+      renderRadar();
+      renderRegretAnalysis(pcts, bestIdx);
+    }
+
+    function updateWeight(fIdx, val) {
+      const intVal = Math.max(1, Math.min(currentMatrix.scale, Math.round(Number(val) || 1)));
+      currentMatrix.factors[fIdx].weight = intVal;
+      const readout = document.getElementById(`weightReadout-${fIdx}`);
+      if (readout) readout.textContent = String(intVal);
+      refreshScoresAndSummary();
+    }
+
+    function togglePolarity(fIdx) {
+      currentMatrix.factors[fIdx].polarity = currentMatrix.factors[fIdx].polarity === 'benefit' ? 'cost' : 'benefit';
+      renderStudio();
+    }
+
+    function setScoreLive(fIdx, oIdx, score) {
+      const intScore = Math.max(1, Math.min(10, Math.round(Number(score) || 5)));
+      currentMatrix.factors[fIdx].scores[oIdx] = intScore;
+      const readout = document.getElementById(`scoreReadout-${fIdx}-${oIdx}`);
+      if (readout) readout.textContent = String(intScore);
+      refreshScoresAndSummary();
+    }
+
+    let inlineAddMode = null;
+    function openInlineAdd(mode) {
+      inlineAddMode = mode;
+      const f = document.getElementById('inlineAddForm'), i = document.getElementById('inlineAddInput');
+      i.placeholder = mode === 'option' ? 'New option name' : 'New deciding factor';
+      i.setAttribute('aria-label', i.placeholder); i.value = '';
+      f.classList.remove('hidden'); i.focus();
+    }
+    function closeInlineAdd() { inlineAddMode = null; document.getElementById('inlineAddForm').classList.add('hidden'); }
+    function submitInlineAdd(e) {
+      e.preventDefault();
+      const name = document.getElementById('inlineAddInput').value.trim();
+      if (!name) return;
+      if (inlineAddMode === 'option') addOption(name); else addFactor(name);
+      closeInlineAdd();
+    }
+    function addOptionPrompt() { openInlineAdd('option'); }
+    function addFactorPrompt() { openInlineAdd('factor'); }
+
+    function addOption(name) {
+      if (currentMatrix.options.length >= 8) { toast('Up to 8 options fit the grid'); return; }
+      currentMatrix.options.push(name);
+      currentMatrix.factors.forEach(f => {
+        if (!Array.isArray(f.scores)) f.scores = [];
+        while (f.scores.length < currentMatrix.options.length) f.scores.push(5);
+      });
+      renderStudio();
+    }
+
+    function removeOption(idx) {
+      if (currentMatrix.options.length <= 2) return;
+      currentMatrix.options.splice(idx, 1);
+      currentMatrix.factors.forEach(f => {
+        if (Array.isArray(f.scores)) f.scores.splice(idx, 1);
+      });
+      renderStudio();
+    }
+
+    function syncLibraryWithGrid() {
+      const existingNames = new Set(currentMatrix.factors.map(f => f.name.trim().toLowerCase()));
+      pendingLibraryFactors = pendingLibraryFactors.filter(
+        s => !existingNames.has(s.name.trim().toLowerCase())
+      );
+      renderFactorLibraryList();
+    }
+
+    function addFactor(name) {
+      currentMatrix.factors.push({
+        name,
+        weight: Math.ceil(currentMatrix.scale * 0.8),
+        polarity: "benefit",
+        scores: currentMatrix.options.map(() => 5)
+      });
+      syncLibraryWithGrid();
+      renderStudio();
+    }
+
+    function removeFactor(idx) {
+      if (currentMatrix.factors.length <= 1) return;
+      currentMatrix.factors.splice(idx, 1);
+      renderStudio();
+    }
+
+    function renderFactorLibraryList() {
+      const panel = document.getElementById('factorLibraryPanel');
+      const list = document.getElementById('factorLibraryList');
+      if (!panel || !list) return;
+
+      if (pendingLibraryFactors.length === 0) {
+        list.innerHTML = `<p style="font-size:0.84rem; margin-top:0.5rem; color:var(--text-muted);">No unadded presets remaining — click <strong>+ Browse Factor Library</strong> again to load more criteria.</p>`;
+        return;
+      }
+
+      list.innerHTML = pendingLibraryFactors.map((s, idx) => `
+        <div class="suggestion-chip">
+          <div>
+            <strong>${s.name}</strong> <span class="mono" style="font-size:0.75rem; color:var(--gold);">(Weight: ${s.weight}/${currentMatrix.scale} • ${s.polarity === 'benefit' ? '↑' : '↓'})</span>
+            <div style="font-size:0.8rem; color:var(--text-muted);">${s.reason}</div>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="appendSingleLibraryFactor(${idx})">+ Append</button>
+        </div>
+      `).join('');
+    }
+
+    function loadDomainFactorLibrary() {
+      const queryText = `${currentMatrix.title} ${currentMatrix.options.join(' ')} ${currentMatrix.topic}`.toLowerCase();
+      const existingNames = new Set(currentMatrix.factors.map(f => f.name.trim().toLowerCase()));
+
+      if (libraryTopic !== currentMatrix.topic) {
+        pendingLibraryFactors = [];
+        libraryTopic = currentMatrix.topic;
+      } else {
+        pendingLibraryFactors = pendingLibraryFactors.filter(
+          s => !existingNames.has(s.name.trim().toLowerCase())
+        );
+      }
+
+      const alreadyListedNames = new Set(pendingLibraryFactors.map(s => s.name.trim().toLowerCase()));
+
+      const freshPresets = CURATED_FACTOR_PRESETS
+        .filter(item => {
+          const lower = item.name.trim().toLowerCase();
+          return !existingNames.has(lower) && !alreadyListedNames.has(lower);
+        })
+        .map(item => {
+          const kwHits = item.keywords.filter(kw => queryText.includes(kw)).length * 3;
+          const topicHit = (item.topics && item.topics.includes(currentMatrix.topic)) ? 2 : 0;
+          return { ...item, relevance: kwHits + topicHit };
+        })
+        .sort((a, b) => b.relevance - a.relevance)
+        .slice(0, 5)
+        .map(s => ({
+          name: s.name,
+          weight: currentMatrix.scale === 10 ? Math.min(10, s.weight * 2) : s.weight,
+          polarity: s.polarity,
+          reason: s.reason
+        }));
+
+      pendingLibraryFactors = [...freshPresets, ...pendingLibraryFactors];
+
+      const panel = document.getElementById('factorLibraryPanel');
+      panel.classList.remove('hidden');
+      renderFactorLibraryList();
+    }
+
+    function appendSingleLibraryFactor(idx) {
+      const item = pendingLibraryFactors[idx];
+      if (!item) return;
+      currentMatrix.factors.push({
+        name: item.name,
+        weight: item.weight,
+        polarity: item.polarity,
+        scores: currentMatrix.options.map(() => 5)
+      });
+      pendingLibraryFactors.splice(idx, 1);
+      syncLibraryWithGrid();
+      renderStudio();
+    }
+
+    function appendAllLibraryFactors() {
+      pendingLibraryFactors.forEach(item => {
+        currentMatrix.factors.push({
+          name: item.name,
+          weight: item.weight,
+          polarity: item.polarity,
+          scores: currentMatrix.options.map(() => 5)
+        });
+      });
+      pendingLibraryFactors = [];
+      renderFactorLibraryList();
+      document.getElementById('factorLibraryPanel').classList.add('hidden');
+      renderStudio();
+    }
+
+    function renderRadar() {
+      const container = document.getElementById('radarContainer');
+      if (!container) return;
+      const factors = currentMatrix.factors;
+      const n = factors.length;
+      if (n < 3) {
+        container.innerHTML = `<p style="font-size:0.84rem; color:var(--text-muted);">Add at least 3 deciding factors to render the multi-criteria radar polygon.</p>`;
+        return;
+      }
+
+      const cx = 150, cy = 140, r = 100;
+      const colors = ["#0D4A3E", "#D99B26", "#C85232", "#2563EB"];
+      let svg = `<svg width="310" height="285" viewBox="0 0 310 285">`;
+
+      [0.25, 0.5, 0.75, 1].forEach(level => {
+        const pts = factors.map((_, i) => {
+          const angle = (Math.PI * 2 * i / n) - Math.PI / 2;
+          return `${cx + r * level * Math.cos(angle)},${cy + r * level * Math.sin(angle)}`;
+        }).join(' ');
+        svg += `<polygon points="${pts}" fill="none" stroke="var(--border)" stroke-width="1"/>`;
+      });
+
+      factors.forEach((f, i) => {
+        const angle = (Math.PI * 2 * i / n) - Math.PI / 2;
+        const x2 = cx + r * Math.cos(angle);
+        const y2 = cy + r * Math.sin(angle);
+        const lx = cx + (r + 18) * Math.cos(angle);
+        const ly = cy + (r + 18) * Math.sin(angle);
+        svg += `<line x1="${cx}" y1="${cy}" x2="${x2}" y2="${y2}" stroke="var(--border)" stroke-width="1"/>`;
+        svg += `<text x="${lx}" y="${ly}" font-size="9.5" fill="var(--text-muted)" text-anchor="middle" dominant-baseline="middle">${f.name.slice(0, 14)}</text>`;
+      });
+
+      currentMatrix.options.forEach((opt, oIdx) => {
+        const pts = factors.map((f, i) => {
+          const raw = f.scores[oIdx] !== undefined ? f.scores[oIdx] : 5;
+          const val = (f.polarity === 'cost' ? (11 - raw) : raw) / 10;
+          const angle = (Math.PI * 2 * i / n) - Math.PI / 2;
+          return `${cx + r * val * Math.cos(angle)},${cy + r * val * Math.sin(angle)}`;
+        }).join(' ');
+        const col = colors[oIdx % colors.length];
+        svg += `<polygon points="${pts}" fill="${col}" fill-opacity="0.16" stroke="${col}" stroke-width="2"/>`;
+      });
+
+      svg += `</svg>`;
+      container.innerHTML = svg;
+    }
+
+    // Re-scores the matrix with each factor's weight pushed to the maximum and to 1,
+    // and reports which swings change the leader.
+    function sensitivityText(bestIdx) {
+      const base = computeResults();
+      const flips = [];
+      currentMatrix.factors.forEach((f, i) => {
+        [currentMatrix.scale, 1].forEach(w => {
+          if (w === f.weight) return;
+          const trial = currentMatrix.factors.map((x, j) => j === i ? { ...x, weight: w } : x);
+          const r = computeResults(trial);
+          if (r.bestIdx !== base.bestIdx) flips.push({ name: f.name, w, to: currentMatrix.options[r.bestIdx] });
+        });
+      });
+      const tests = currentMatrix.factors.length * 2;
+      if (flips.length === 0) return `<em>${currentMatrix.options[bestIdx]}</em> stays #1 in all ${tests} single-factor weight swings (each weight set to its maximum and to 1).`;
+      const shown = flips.slice(0, 3).map(x => `<strong>${x.name}</strong> at weight ${x.w} favours ${x.to}`).join('; ');
+      return `Fragile lead. ${flips.length} of ${tests} swings change the leader: ${shown}${flips.length > 3 ? '; and more' : ''}. Check how sure you are about those weights.`;
+    }
+
+    function copyDecisionSummary() {
+      const { pcts, bestIdx } = computeResults();
+      const order = pcts.map((p, i) => ({ p, i })).sort((a, b) => b.p - a.p);
+      const lines = [`CruxGrid: ${currentMatrix.title}`];
+      order.forEach((o, r) => lines.push(`${r + 1}. ${currentMatrix.options[o.i]}: ${o.p}%`));
+      const top = [...currentMatrix.factors].sort((a, b) => b.weight - a.weight).slice(0, 3)
+        .map(f => `${f.name} (${f.weight}/${currentMatrix.scale}${f.polarity === 'cost' ? ', cost' : ''})`).join('; ');
+      lines.push(`Heaviest criteria: ${top}`);
+      lines.push(sensitivityText(bestIdx).replace(/<[^>]+>/g, ''));
+      const text = lines.join('\n');
+      const fb = document.getElementById('copyFallbackBox'), ta = document.getElementById('copyFallbackText');
+      const done = () => { fb.classList.add('hidden'); toast('Summary copied'); };
+      const fail = () => { ta.value = text; fb.classList.remove('hidden'); ta.focus(); ta.select(); toast('Copy blocked. Select the text and copy it.'); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fail); else fail();
+    }
+
+    function renderRegretAnalysis(pcts, bestIdx) {
+      const box = document.getElementById('regretAnalysisBox');
+      const winner = currentMatrix.options[bestIdx];
+      const weakFactors = currentMatrix.factors.filter(f => {
+        const raw = f.scores[bestIdx] !== undefined ? f.scores[bestIdx] : 5;
+        const eff = f.polarity === 'cost' ? (11 - raw) : raw;
+        return eff <= 4 && f.weight >= Math.ceil(currentMatrix.scale * 0.6);
+      });
+
+      box.innerHTML = `
+        <div style="padding:0.85rem; border-radius:12px; background:var(--surface-alt); margin-bottom:0.75rem;">
+          <strong>5-Year Regret Verdict for ${winner}:</strong>
+          <p style="font-size:0.84rem; color:var(--text-muted); margin-top:0.25rem;">
+            ${weakFactors.length === 0
+              ? `${winner} shows balanced resilience with no major blind spots on your high-weight criteria.`
+              : `Watch out for potential regret on: <strong>${weakFactors.map(w => w.name).join(', ')}</strong>. Ensure you have a mitigation plan before committing.`}
+          </p>
+        </div>
+        <div style="font-size:0.82rem; color:var(--text-muted);">
+          <strong>Sensitivity Check:</strong> ${sensitivityText(bestIdx)}
+        </div>
+      `;
+    }
+
+    // Memory Vault
+    function getMemories() {
+      try { return JSON.parse(LS.get('crux_memories') || '[]'); } catch { return []; }
+    }
+
+    function updateMemoryCount() {
+      document.getElementById('memoryCount').textContent = getMemories().length;
+    }
+
+    function saveToMemory() {
+      const list = getMemories();
+      const { pcts, bestIdx } = computeResults();
+      list.unshift({
+        id: 'mem-' + Date.now(),
+        savedAt: new Date().toLocaleDateString(),
+        winner: currentMatrix.options[bestIdx],
+        winnerPct: pcts[bestIdx],
+        matrix: JSON.parse(JSON.stringify(currentMatrix))
+      });
+      LS.set('crux_memories', JSON.stringify(list));
+      updateMemoryCount();
+      toast(`Saved "${currentMatrix.title}" to My Memory`);
+    }
+
+    function renderMemory() {
+      const grid = document.getElementById('memoryGrid');
+      const list = getMemories();
+      if (list.length === 0) {
+        grid.innerHTML = `<div class="card"><p style="color:var(--text-muted);">No saved matrices yet. Build a matrix in the Studio and click "Save to My Memory".</p></div>`;
+        return;
+      }
+      grid.innerHTML = list.map((item, idx) => `
+        <div class="card" style="display:flex; flex-direction:column; justify-content:space-between; gap:0.85rem;">
+          <div>
+            <span class="badge badge-primary">${item.savedAt}</span>
+            <h3 style="font-size:1.15rem; margin-top:0.4rem;">${item.matrix.title}</h3>
+            <p style="font-size:0.84rem; color:var(--text-muted); margin-top:0.25rem;">Winner: <strong>${item.winner} (${item.winnerPct}%)</strong></p>
+          </div>
+          <div style="display:flex; gap:0.5rem;">
+            <button class="btn btn-primary btn-sm" onclick="loadMemory(${idx})">Re-Open in Studio</button>
+            <button class="btn btn-outline btn-sm" onclick="deleteMemory(${idx})">Delete</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function loadMemory(idx) {
+      const item = getMemories()[idx];
+      if (!item) return;
+      currentMatrix = JSON.parse(JSON.stringify(item.matrix));
+      pendingLibraryFactors = [];
+      libraryTopic = null;
+      document.getElementById('factorLibraryPanel').classList.add('hidden');
+      switchView('studio');
+    }
+
+    function deleteMemory(idx) {
+      const list = getMemories();
+      list.splice(idx, 1);
+      LS.set('crux_memories', JSON.stringify(list));
+      updateMemoryCount();
+      renderMemory();
+    }
+
+    // Public Feed
+    function getPublicList() {
+      try {
+        const custom = JSON.parse(LS.get('crux_public_custom') || '[]');
+        return [...custom, ...SEED_PUBLIC_MATRICES];
+      } catch {
+        return SEED_PUBLIC_MATRICES;
+      }
+    }
+
+    function openPublishModal() {
+      document.getElementById('publishModal').classList.add('open');
+    }
+
+    function confirmPublish() {
+      const author = document.getElementById('publishAuthor').value.trim() || 'Anonymous Strategist';
+      const note = document.getElementById('publishNote').value.trim() || 'Shared from CruxGrid Studio.';
+      let custom = [];
+      try { custom = JSON.parse(LS.get('crux_public_custom') || '[]'); } catch (e) { custom = []; }
+      custom.unshift({
+        id: 'pub-' + Date.now(),
+        author,
+        topic: currentMatrix.topic,
+        title: currentMatrix.title,
+        note,
+        scale: currentMatrix.scale,
+        options: [...currentMatrix.options],
+        factors: JSON.parse(JSON.stringify(currentMatrix.factors)),
+        clones: 1
+      });
+      LS.set('crux_public_custom', JSON.stringify(custom));
+      document.getElementById('publishModal').classList.remove('open');
+      switchView('public');
+    }
+
+    function renderPublicFeed() {
+      const q = (document.getElementById('publicSearchInput')?.value || '').toLowerCase();
+      const topicFilter = document.getElementById('publicTopicFilter')?.value || 'all';
+      const grid = document.getElementById('publicFeedGrid');
+
+      const filtered = getPublicList().filter(item => {
+        const matchesTopic = topicFilter === 'all' || item.topic === topicFilter;
+        const blob = `${item.title} ${item.author} ${item.note} ${item.options.join(' ')} ${item.factors.map(f => f.name).join(' ')}`.toLowerCase();
+        return matchesTopic && blob.includes(q);
+      });
+
+      grid.innerHTML = filtered.map(item => `
+        <div class="card" style="display:flex; flex-direction:column; justify-content:space-between; gap:0.85rem;">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+              <span class="badge badge-gold">${TOPIC_TEMPLATES[item.topic]?.label || item.topic}</span>
+              <span class="mono" style="font-size:0.75rem; color:var(--text-muted);">by ${item.author}</span>
+            </div>
+            <h3 style="font-size:1.2rem; margin-top:0.45rem;">${item.title}</h3>
+            <p style="font-size:0.84rem; color:var(--text-muted); margin:0.3rem 0 0.65rem;">${item.note}</p>
+            <div style="font-size:0.8rem;"><strong>Options:</strong> ${item.options.join(' vs. ')}</div>
+            <div style="font-size:0.8rem; margin-top:0.2rem;"><strong>Criteria:</strong> ${item.factors.map(f => f.name).join(', ')}</div>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--border); padding-top:0.75rem;">
+            <span class="mono" style="font-size:0.75rem; color:var(--text-muted);">${item.clones} clones</span>
+            <button class="btn btn-primary btn-sm" onclick="clonePublicMatrix('${item.id}')">Clone into Studio →</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function clonePublicMatrix(id) {
+      const found = getPublicList().find(x => x.id === id);
+      if (!found) return;
+      currentMatrix = {
+        topic: found.topic,
+        title: `${found.title} (Cloned)`,
+        scale: found.scale || 5,
+        options: [...found.options],
+        factors: JSON.parse(JSON.stringify(found.factors))
+      };
+      pendingLibraryFactors = [];
+      libraryTopic = null;
+      document.getElementById('factorLibraryPanel').classList.add('hidden');
+      switchView('studio');
+    }
+
+    init();
+  </script>
+</div>
