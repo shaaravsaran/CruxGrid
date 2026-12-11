@@ -2,7 +2,7 @@
 
 A single-file decision matrix studio. List your options, score them against weighted criteria, and see which one wins, how close the race is, and whether the winner survives if your weights are wrong.
 
-Built for the *Build with Claude* competition. One HTML file. No build step, no backend, no install.
+No build step, no backend, no install.
 
 ## The problem
 
